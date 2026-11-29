@@ -14,9 +14,12 @@ from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.contracts import (
+    ASYNCAPI_SPEC,
+    CUSTOMER_SCHEMA,
+    OPENAPI_SPEC,
     ContractValidationError,
     validate_customer_output,
     validate_rest_create_input,
@@ -41,6 +44,47 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+def _inline_customer_refs(obj: Any) -> Any:
+    """Recursively inline ./schemas/customer.schema.json $ref for browser UIs."""
+    if isinstance(obj, dict):
+        if obj.get("$ref") == "./schemas/customer.schema.json":
+            return {k: v for k, v in CUSTOMER_SCHEMA.items() if k not in ("$schema", "$id")}
+        return {k: _inline_customer_refs(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_inline_customer_refs(item) for item in obj]
+    return obj
+
+
+app.openapi = lambda: _inline_customer_refs(OPENAPI_SPEC)
+
+
+@app.get("/asyncapi.json", include_in_schema=False)
+def get_asyncapi_spec() -> Dict[str, Any]:
+    return _inline_customer_refs(ASYNCAPI_SPEC)
+
+
+@app.get("/asyncapi", response_class=HTMLResponse, include_in_schema=False)
+def asyncapi_ui() -> str:
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Customer Events & Commands — AsyncAPI UI</title>
+  <link rel="stylesheet" href="https://unpkg.com/@asyncapi/react-component@1.4.11/styles/default.min.css" />
+</head>
+<body style="margin: 0; font-family: sans-serif;">
+  <div id="asyncapi"></div>
+  <script src="https://unpkg.com/@asyncapi/react-component@1.4.11/browser/standalone/index.js"></script>
+  <script>
+    AsyncApiStandalone.render({
+      schema: { url: '/asyncapi.json', options: { method: 'GET' } },
+      config: { show: { sidebar: true } }
+    }, document.getElementById('asyncapi'));
+  </script>
+</body>
+</html>"""
 
 
 @app.get("/health")
