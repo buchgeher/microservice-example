@@ -15,13 +15,14 @@ Reference microservice illustrating all core concepts of **Chapter 8a: APIs**:
 
 ---
 
-## 1. Start Local Dev Infrastructure
+## 1. Start Everything with Docker Compose
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
 Services started:
+- **Customer Service (FastAPI):** http://localhost:8000/docs (Swagger UI)
 - **PostgreSQL:** `localhost:5432` (`app` / `app`, db `customers`)
 - **Apache Kafka:** `localhost:9092`
 - **Kafbat UI:** http://localhost:9091
@@ -29,20 +30,7 @@ Services started:
 
 ---
 
-## 2. Run the FastAPI Service
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-Swagger UI: http://localhost:8000/docs
-
----
-
-## 3. Quick Test Commands
+## 2. Quick Test Commands
 
 ### Create a Customer (REST -> emits `CustomerCreated` on `customers.events`)
 ```bash

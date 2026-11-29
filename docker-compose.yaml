@@ -52,3 +52,17 @@ services:
     environment:
       SERVICES_UPDATE_INTERVAL: "0 0 0/2 * * ?"
       TEST_CALLBACK_URL: "http://microcks:8080"
+
+  customer-service:
+    build: .
+    container_name: api-first-customer-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+pg8000://app:app@postgres:5432/customers
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
