@@ -67,21 +67,23 @@ def get_asyncapi_spec() -> Dict[str, Any]:
 
 @app.get("/asyncapi", response_class=HTMLResponse, include_in_schema=False)
 def asyncapi_ui() -> str:
-    return """<!DOCTYPE html>
+    import json
+    spec_json = json.dumps(_inline_customer_refs(ASYNCAPI_SPEC))
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Customer Events & Commands — AsyncAPI UI</title>
-  <link rel="stylesheet" href="https://unpkg.com/@asyncapi/react-component@1.4.11/styles/default.min.css" />
+  <title>Customer Events &amp; Commands — AsyncAPI UI</title>
+  <link rel="stylesheet" href="https://unpkg.com/@asyncapi/react-component@2.3.0/styles/default.min.css" />
 </head>
 <body style="margin: 0; font-family: sans-serif;">
   <div id="asyncapi"></div>
-  <script src="https://unpkg.com/@asyncapi/react-component@1.4.11/browser/standalone/index.js"></script>
+  <script src="https://unpkg.com/@asyncapi/react-component@2.3.0/browser/standalone/index.js"></script>
   <script>
-    AsyncApiStandalone.render({
-      schema: { url: '/asyncapi.json', options: { method: 'GET' } },
-      config: { show: { sidebar: true } }
-    }, document.getElementById('asyncapi'));
+    AsyncApiStandalone.render({{
+      schema: {spec_json},
+      config: {{ show: {{ sidebar: true }} }}
+    }}, document.getElementById('asyncapi'));
   </script>
 </body>
 </html>"""
