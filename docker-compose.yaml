@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.6-alpine
     container_name: api-first-postgres
     environment:
       POSTGRES_USER: app
@@ -34,7 +34,7 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
 
   kafbat-ui:
-    image: ghcr.io/kafbat/kafka-ui:latest
+    image: ghcr.io/kafbat/kafka-ui:v1.1.0
     container_name: api-first-kafbat-ui
     depends_on:
       - kafka
@@ -45,7 +45,7 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
 
   microcks:
-    image: quay.io/microcks/microcks-uber:latest
+    image: quay.io/microcks/microcks-uber:1.10.1
     container_name: api-first-microcks
     ports:
       - "8080:8080"
