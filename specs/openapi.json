@@ -66,12 +66,27 @@
               "schema": {
                 "$ref": "#/components/schemas/CustomerCreate"
               },
-              "example": {
-                "name": "Alice Miller",
-                "email": "alice.miller@example.com",
-                "status": "active",
-                "tier": "gold",
-                "loyaltyPoints": 1250
+              "examples": {
+                "valid-customer": {
+                  "summary": "Valid customer payload (returns 201)",
+                  "value": {
+                    "name": "Alice Miller",
+                    "email": "alice.miller@example.com",
+                    "status": "active",
+                    "tier": "gold",
+                    "loyaltyPoints": 1250
+                  }
+                },
+                "invalid-customer": {
+                  "summary": "Invalid payload (triggers 422 contract validation)",
+                  "value": {
+                    "name": "A",
+                    "email": "not-an-email",
+                    "status": "active",
+                    "tier": "platinum",
+                    "loyaltyPoints": -10
+                  }
+                }
               }
             }
           }
