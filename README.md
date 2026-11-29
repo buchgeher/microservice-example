@@ -53,6 +53,12 @@ Send this JSON to topic `customers.commands` via **Kafbat UI** (http://localhost
 }
 ```
 
+### Start the Standalone Kafka Debug Consumer
+To watch all messages across `customers.events`, `customers.commands`, and `customers.data` in your terminal:
+```bash
+python scripts/debug_kafka_consumer.py
+```
+
 ### Trigger `ImportCustomer` Command
 Send this JSON to topic `customers.commands` via **Kafbat UI**:
 ```json
