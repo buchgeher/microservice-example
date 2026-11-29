@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.example.com/schemas/customer.schema.json",
+  "title": "Customer",
+  "description": "Shared canonical Customer data model used by both OpenAPI (REST) and AsyncAPI (Kafka).",
+  "type": "object",
+  "required": ["id", "name", "email", "status", "tier", "loyaltyPoints", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique customer identifier",
+      "example": "cust-42"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "example": "Alice Miller"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "example": "alice.miller@example.com"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "inactive", "suspended"],
+      "example": "active"
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["bronze", "silver", "gold"],
+      "example": "gold"
+    },
+    "loyaltyPoints": {
+      "type": "integer",
+      "minimum": 0,
+      "example": 1250
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Optimistic locking version used for ETag / If-Match",
+      "example": 1
+    }
+  }
+}

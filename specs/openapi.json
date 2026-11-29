@@ -1,0 +1,212 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Customer Management API",
+    "version": "1.0.0",
+    "description": "API-First REST service demonstrating OpenAPI contracts, ETag optimistic locking, and Kafka event publishing."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Local FastAPI development server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy"
+          }
+        }
+      }
+    },
+    "/api/v1/customers": {
+      "get": {
+        "summary": "List all customers",
+        "responses": {
+          "200": {
+            "description": "Array of customers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "./schemas/customer.schema.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new customer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerCreate"
+              },
+              "example": {
+                "name": "Alice Miller",
+                "email": "alice.miller@example.com",
+                "status": "active",
+                "tier": "gold",
+                "loyaltyPoints": 1250
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Customer created (emits CustomerCreated event)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/customer.schema.json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error against OpenAPI/JSON Schema contract"
+          }
+        }
+      }
+    },
+    "/api/v1/customers/{customerId}": {
+      "get": {
+        "summary": "Get customer by ID (returns ETag header)",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cust-42"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer found",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Version tag for optimistic locking"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/customer.schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Customer not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace customer (supports If-Match ETag)",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cust-42"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Expected ETag version to prevent lost updates"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer updated (emits CustomerUpdated event)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas/customer.schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Customer not found"
+          },
+          "412": {
+            "description": "Precondition Failed (ETag mismatch)"
+          },
+          "422": {
+            "description": "Contract validation error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete customer",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cust-42"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Customer deleted (emits CustomerDeleted event)"
+          },
+          "404": {
+            "description": "Customer not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CustomerCreate": {
+        "type": "object",
+        "required": ["name", "email", "status", "tier", "loyaltyPoints"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 100, "example": "Alice Miller" },
+          "email": { "type": "string", "format": "email", "example": "alice.miller@example.com" },
+          "status": { "type": "string", "enum": ["active", "inactive", "suspended"], "example": "active" },
+          "tier": { "type": "string", "enum": ["bronze", "silver", "gold"], "example": "gold" },
+          "loyaltyPoints": { "type": "integer", "minimum": 0, "example": 1250 }
+        }
+      }
+    }
+  }
+}

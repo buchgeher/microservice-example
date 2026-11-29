@@ -1,0 +1,113 @@
+{
+  "asyncapi": "2.6.0",
+  "info": {
+    "title": "Customer Events & Commands API",
+    "version": "1.0.0",
+    "description": "Asynchronous Kafka interface for Customer domain events, import commands, and full data-sync streaming."
+  },
+  "servers": {
+    "local-kafka": {
+      "url": "localhost:9092",
+      "protocol": "kafka",
+      "description": "Local Apache Kafka broker (Docker Compose)"
+    }
+  },
+  "channels": {
+    "customers.events": {
+      "description": "Domain events emitted on REST create, update, and delete operations.",
+      "subscribe": {
+        "summary": "Receive Customer domain events",
+        "message": {
+          "$ref": "#/components/messages/CustomerEvent"
+        }
+      }
+    },
+    "customers.commands": {
+      "description": "Inbound commands to import a customer or trigger a full data sync.",
+      "publish": {
+        "summary": "Send ImportCustomer or SyncCustomers command",
+        "message": {
+          "oneOf": [
+            { "$ref": "#/components/messages/ImportCustomerCommand" },
+            { "$ref": "#/components/messages/SyncCustomersCommand" }
+          ]
+        }
+      }
+    },
+    "customers.data": {
+      "description": "Full customer dataset streamed as Data Events when SyncCustomersCommand is received.",
+      "subscribe": {
+        "summary": "Receive Customer data snapshot events",
+        "message": {
+          "$ref": "#/components/messages/CustomerDataEvent"
+        }
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "CustomerEvent": {
+        "name": "CustomerEvent",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": ["eventType", "timestamp", "customerId", "payload"],
+          "additionalProperties": false,
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "enum": ["CustomerCreated", "CustomerUpdated", "CustomerDeleted"]
+            },
+            "timestamp": { "type": "string", "format": "date-time" },
+            "customerId": { "type": "string" },
+            "payload": {
+              "oneOf": [
+                { "$ref": "./schemas/customer.schema.json" },
+                { "type": "null" }
+              ]
+            }
+          }
+        }
+      },
+      "ImportCustomerCommand": {
+        "name": "ImportCustomerCommand",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": ["commandType", "customer"],
+          "additionalProperties": false,
+          "properties": {
+            "commandType": { "type": "string", "const": "ImportCustomer" },
+            "customer": { "$ref": "./schemas/customer.schema.json" }
+          }
+        }
+      },
+      "SyncCustomersCommand": {
+        "name": "SyncCustomersCommand",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": ["commandType"],
+          "additionalProperties": false,
+          "properties": {
+            "commandType": { "type": "string", "const": "SyncCustomers" }
+          }
+        }
+      },
+      "CustomerDataEvent": {
+        "name": "CustomerDataEvent",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": ["eventType", "timestamp", "customer"],
+          "additionalProperties": false,
+          "properties": {
+            "eventType": { "type": "string", "const": "CustomerDataSnapshot" },
+            "timestamp": { "type": "string", "format": "date-time" },
+            "customer": { "$ref": "./schemas/customer.schema.json" }
+          }
+        }
+      }
+    }
+  }
+}
