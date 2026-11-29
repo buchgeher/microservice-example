@@ -25,7 +25,7 @@ from app.db import CustomerRow, SessionLocal
 
 logger = logging.getLogger("kafka_worker")
 
-KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
+KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
 EVENTS_TOPIC = "customers.events"
 COMMANDS_TOPIC = "customers.commands"
 DATA_TOPIC = "customers.data"
@@ -39,6 +39,7 @@ def get_producer() -> Optional[KafkaProducer]:
         try:
             _producer = KafkaProducer(
                 bootstrap_servers=KAFKA_BOOTSTRAP,
+                api_version=(3, 9, 0),
                 key_serializer=lambda k: k.encode("utf-8") if k else None,
                 value_serializer=lambda v: json.dumps(v).encode("utf-8"),
             )
@@ -127,6 +128,7 @@ def start_command_consumer(stop_event: threading.Event) -> threading.Thread:
             consumer = KafkaConsumer(
                 COMMANDS_TOPIC,
                 bootstrap_servers=KAFKA_BOOTSTRAP,
+                api_version=(3, 9, 0),
                 group_id="customer-service-commands",
                 auto_offset_reset="earliest",
                 consumer_timeout_ms=1000,
