@@ -35,6 +35,22 @@
                   "items": {
                     "$ref": "./schemas/customer.schema.json"
                   }
+                },
+                "examples": {
+                  "alice-list": {
+                    "summary": "List with one customer",
+                    "value": [
+                      {
+                        "id": "cust-42",
+                        "name": "Alice Miller",
+                        "email": "alice.miller@example.com",
+                        "status": "active",
+                        "tier": "gold",
+                        "loyaltyPoints": 1250,
+                        "version": 1
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -67,6 +83,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "./schemas/customer.schema.json"
+                },
+                "examples": {
+                  "alice-created": {
+                    "summary": "Created Alice Miller",
+                    "value": {
+                      "id": "cust-42",
+                      "name": "Alice Miller",
+                      "email": "alice.miller@example.com",
+                      "status": "active",
+                      "tier": "gold",
+                      "loyaltyPoints": 1250,
+                      "version": 1
+                    }
+                  }
                 }
               }
             }
@@ -106,6 +136,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "./schemas/customer.schema.json"
+                },
+                "examples": {
+                  "alice": {
+                    "summary": "Customer Alice Miller",
+                    "value": {
+                      "id": "cust-42",
+                      "name": "Alice Miller",
+                      "email": "alice.miller@example.com",
+                      "status": "active",
+                      "tier": "gold",
+                      "loyaltyPoints": 1250,
+                      "version": 1
+                    }
+                  }
                 }
               }
             }
@@ -154,6 +198,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "./schemas/customer.schema.json"
+                },
+                "examples": {
+                  "alice": {
+                    "summary": "Customer Alice Miller",
+                    "value": {
+                      "id": "cust-42",
+                      "name": "Alice Miller",
+                      "email": "alice.miller@example.com",
+                      "status": "active",
+                      "tier": "gold",
+                      "loyaltyPoints": 1250,
+                      "version": 1
+                    }
+                  }
                 }
               }
             }
