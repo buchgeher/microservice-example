@@ -28,6 +28,7 @@ logger = logging.getLogger("kafka_worker")
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
 EVENTS_TOPIC = "customers.events"
 COMMANDS_TOPIC = "customers.commands"
+COMMANDS_DLQ_TOPIC = "customers.commands.dlq"
 DATA_TOPIC = "customers.data"
 
 _producer: Optional[KafkaProducer] = None
@@ -78,12 +79,27 @@ def publish_customer_data_event(customer_payload: Dict[str, Any]) -> None:
         producer.send(DATA_TOPIC, key=customer_payload["id"], value=event)
 
 
+def _send_to_dlq(raw_value: bytes, error_reason: str) -> None:
+    dlq_record = {
+        "originalTopic": COMMANDS_TOPIC,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "error": error_reason,
+        "rawPayload": raw_value.decode("utf-8", errors="replace"),
+    }
+    producer = get_producer()
+    if producer:
+        producer.send(COMMANDS_DLQ_TOPIC, value=dlq_record)
+        producer.flush()
+        logger.warning("Routed invalid message to DLQ %s: %s", COMMANDS_DLQ_TOPIC, error_reason)
+
+
 def _handle_command(raw_value: bytes) -> None:
     try:
         payload = json.loads(raw_value.decode("utf-8"))
         cmd_type = validate_async_command(payload)
     except (json.JSONDecodeError, ContractValidationError) as exc:
         logger.error("Rejected invalid command on %s: %s", COMMANDS_TOPIC, exc)
+        _send_to_dlq(raw_value, str(exc))
         return
 
     with SessionLocal() as db:

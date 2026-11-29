@@ -12,7 +12,7 @@ import os
 from kafka import KafkaConsumer
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
-TOPICS = ["customers.events", "customers.commands", "customers.data"]
+TOPICS = ["customers.events", "customers.commands", "customers.commands.dlq", "customers.data"]
 
 
 def main() -> None:
