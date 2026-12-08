@@ -53,6 +53,45 @@ services:
       SERVICES_UPDATE_INTERVAL: "0 0 0/2 * * ?"
       TEST_CALLBACK_URL: "http://microcks:8080"
 
+  microcks-init:
+    image: python:3.12-slim
+    container_name: api-first-microcks-init
+    depends_on:
+      - microcks
+    volumes:
+      - ./specs:/specs:ro
+    entrypoint:
+      - python3
+      - -c
+      - |
+        import time, urllib.request, urllib.error, uuid
+        url_base = "http://microcks:8080"
+        for _ in range(60):
+            try:
+                if urllib.request.urlopen(f"{url_base}/api/services", timeout=2).status == 200:
+                    break
+            except Exception:
+                time.sleep(2)
+        for fname in ("openapi.bundled.json", "asyncapi.json"):
+            boundary = uuid.uuid4().hex
+            with open(f"/specs/{fname}", "rb") as f:
+                data = f.read()
+            body = (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="mainArtifact"\r\n\r\ntrue\r\n'
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="{fname}"\r\n'
+                f"Content-Type: application/octet-stream\r\n\r\n"
+            ).encode() + data + f"\r\n--{boundary}--\r\n".encode()
+            req = urllib.request.Request(
+                f"{url_base}/api/artifact/upload",
+                data=body,
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                print(f"Uploaded {fname}: {resp.status}")
+
   customer-service:
     build: .
     container_name: api-first-customer-service

@@ -34,6 +34,20 @@ _stop_event = threading.Event()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    with SessionLocal() as db:
+        if db.get(CustomerRow, "cust-42") is None:
+            db.add(
+                CustomerRow(
+                    id="cust-42",
+                    name="Alice Miller",
+                    email="alice.miller@example.com",
+                    status="active",
+                    tier="gold",
+                    loyalty_points=1250,
+                    version=1,
+                )
+            )
+            db.commit()
     start_command_consumer(_stop_event)
     yield
     _stop_event.set()

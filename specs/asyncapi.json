@@ -49,6 +49,26 @@
       "CustomerEvent": {
         "name": "CustomerEvent",
         "contentType": "application/json",
+        "examples": [
+          {
+            "name": "CustomerCreated",
+            "summary": "Example CustomerCreated event",
+            "payload": {
+              "eventType": "CustomerCreated",
+              "timestamp": "2026-11-30T12:00:00Z",
+              "customerId": "cust-42",
+              "payload": {
+                "id": "cust-42",
+                "name": "Alice Miller",
+                "email": "alice.miller@example.com",
+                "status": "active",
+                "tier": "gold",
+                "loyaltyPoints": 1250,
+                "version": 1
+              }
+            }
+          }
+        ],
         "payload": {
           "type": "object",
           "required": ["eventType", "timestamp", "customerId", "payload"],

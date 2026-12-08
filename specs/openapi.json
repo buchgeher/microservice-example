@@ -17,7 +17,24 @@
         "summary": "Health check",
         "responses": {
           "200": {
-            "description": "Service is healthy"
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" }
+                  },
+                  "required": ["status"]
+                },
+                "examples": {
+                  "ok": {
+                    "summary": "Healthy response",
+                    "value": { "status": "ok" }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -100,7 +117,7 @@
                   "$ref": "./schemas/customer.schema.json"
                 },
                 "examples": {
-                  "alice-created": {
+                  "valid-customer": {
                     "summary": "Created Alice Miller",
                     "value": {
                       "id": "cust-42",
@@ -133,7 +150,11 @@
             "schema": {
               "type": "string"
             },
-            "example": "cust-42"
+            "examples": {
+              "alice": {
+                "value": "cust-42"
+              }
+            }
           }
         ],
         "responses": {
@@ -184,7 +205,11 @@
             "schema": {
               "type": "string"
             },
-            "example": "cust-42"
+            "examples": {
+              "alice": {
+                "value": "cust-42"
+              }
+            }
           },
           {
             "name": "If-Match",
@@ -202,6 +227,18 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CustomerCreate"
+              },
+              "examples": {
+                "alice": {
+                  "summary": "Update Alice Miller",
+                  "value": {
+                    "name": "Alice Miller",
+                    "email": "alice.miller@example.com",
+                    "status": "active",
+                    "tier": "gold",
+                    "loyaltyPoints": 1500
+                  }
+                }
               }
             }
           }
@@ -252,7 +289,11 @@
             "schema": {
               "type": "string"
             },
-            "example": "cust-42"
+            "examples": {
+              "alice": {
+                "value": "cust-42"
+              }
+            }
           }
         ],
         "responses": {
